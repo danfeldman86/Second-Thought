@@ -14,6 +14,14 @@
   <meta name="apple-mobile-web-app-title" content="On Second Thought" />
   <meta name="theme-color" content="#0d101d" />
 
+  <!-- Rounded display & clean editorial fonts matching the logo artwork -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
   <style>
     :root {
       --bg: #0b0e1a;
@@ -21,7 +29,7 @@
       --surface: #12172a;
       --surface-elevated: #171d34;
       --text: #f7f1e3;
-      --muted: #a6aec7;
+      --muted: #b4bcd4;
       --border: #252e4d;
       --accent: #f5a623;
       --accent-hover: #ffba42;
@@ -29,6 +37,9 @@
       --quote-bg: #161c33;
       --quote-border: #f5a623;
       --shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+      --font-display: "Fredoka", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
     }
 
     * {
@@ -38,7 +49,7 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: var(--font-ui);
       background-color: var(--bg);
       background-image: var(--bg-glow);
       color: var(--text);
@@ -46,8 +57,12 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      padding: 1.5rem;
+      min-height: 100dvh;
+      padding:
+        max(1rem, env(safe-area-inset-top))
+        max(1rem, env(safe-area-inset-right))
+        max(1rem, env(safe-area-inset-bottom))
+        max(1rem, env(safe-area-inset-left));
     }
 
     main {
@@ -76,7 +91,10 @@
     }
 
     .subtitle {
-      font-size: 0.95rem;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
       color: var(--muted);
     }
 
@@ -84,8 +102,8 @@
       width: 100%;
       min-height: 115px;
       padding: 1rem 1.1rem;
-      font-family: inherit;
-      font-size: 1rem;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
       color: var(--text);
       background: var(--bg);
       border: 1px solid var(--border);
@@ -95,6 +113,8 @@
     }
 
     textarea::placeholder {
+      font-family: var(--font-serif);
+      font-style: italic;
       color: var(--muted);
       opacity: 0.72;
     }
@@ -113,13 +133,15 @@
     }
 
     button {
+      font-family: var(--font-display);
       background: var(--accent);
       color: var(--accent-text);
       border: none;
       border-radius: 10px;
-      padding: 0.72rem 1.4rem;
-      font-size: 0.95rem;
+      padding: 0.72rem 1.45rem;
+      font-size: 1rem;
       font-weight: 600;
+      letter-spacing: 0.015em;
       cursor: pointer;
       transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
     }
@@ -159,7 +181,8 @@
     }
 
     .original-claim {
-      font-size: 0.9rem;
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
       color: var(--muted);
       margin-bottom: 1.15rem;
       padding-left: 0.85rem;
@@ -172,8 +195,8 @@
       border-left: 3px solid var(--quote-border);
       padding: 1.4rem 1.5rem;
       border-radius: 0 12px 12px 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.08rem;
+      font-family: var(--font-serif);
+      font-size: 1.14rem;
       line-height: 1.7;
       margin-bottom: 1.4rem;
       color: var(--text);
@@ -184,6 +207,59 @@
       font-size: 0.875rem;
       margin-top: 0.75rem;
       display: none;
+    }
+
+    /* Compact iPhone / mobile layout so the card opens cleanly near the top without scrolling */
+    @media (max-width: 600px) {
+      body {
+        align-items: flex-start;
+        padding-top: max(0.85rem, env(safe-area-inset-top));
+        padding-bottom: max(1rem, env(safe-area-inset-bottom));
+        padding-left: 0.9rem;
+        padding-right: 0.9rem;
+      }
+
+      main {
+        padding: 1.25rem 1.25rem 1.4rem;
+        border-radius: 16px;
+      }
+
+      header {
+        margin-bottom: 1rem;
+      }
+
+      .logo-banner {
+        max-width: 270px;
+        max-height: 155px;
+        margin-bottom: 0.55rem;
+      }
+
+      .subtitle {
+        font-size: 0.95rem;
+      }
+
+      textarea {
+        min-height: 92px;
+        padding: 0.8rem 0.95rem;
+        font-size: 1rem;
+      }
+
+      .actions {
+        margin-top: 0.85rem;
+      }
+
+      button {
+        width: 100%;
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+      }
+
+      .counter-card {
+        padding: 1.1rem 1.15rem;
+        font-size: 1.05rem;
+        line-height: 1.62;
+        margin-bottom: 1.1rem;
+      }
     }
 
     @keyframes fadeIn {
@@ -200,7 +276,7 @@
         alt="On Second Thought"
         class="logo-banner"
       />
-      <p class="subtitle">State a belief you hold strongly. Receive the strongest case against it.</p>
+      <p class="subtitle">Let no idea go unchallenged.</p>
     </header>
 
     <!-- Input View -->
@@ -213,7 +289,7 @@
       ></textarea>
       <div id="error-msg" class="error"></div>
       <div class="actions">
-        <button type="submit" id="submit-btn">Challenge This</button>
+        <button type="submit" id="submit-btn">Prove Me Wrong</button>
       </div>
     </form>
 
@@ -275,7 +351,7 @@
         errorMsg.style.display = 'block';
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Challenge This';
+        submitBtn.textContent = 'Prove Me Wrong';
       }
     });
 
