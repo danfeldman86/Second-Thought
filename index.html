@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Second Thought — Steel-Man Counter-Arguments</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #18181b;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --accent: #18181b;
+      --accent-text: #ffffff;
+      --quote-bg: #f4f4f5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #09090b;
+        --surface: #121215;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --border: #27272a;
+        --accent: #f4f4f5;
+        --accent-text: #09090b;
+        --quote-bg: #18181b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    main {
+      width: 100%;
+      max-width: 580px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.25rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    header {
+      margin-bottom: 1.75rem;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+
+    .subtitle {
+      font-size: 0.925rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 0.9rem 1rem;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    button {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.25rem;
+      font-size: 0.925rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 1.5rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .result-box.visible {
+      display: block;
+    }
+
+    .original-claim {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--border);
+      font-style: italic;
+    }
+
+    .counter-card {
+      background: var(--quote-bg);
+      padding: 1.35rem;
+      border-radius: 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.08rem;
+      line-height: 1.65;
+      margin-bottom: 1.25rem;
+    }
+
+    .error {
+      color: #dc2626;
+      font-size: 0.875rem;
+      margin-top: 0.75rem;
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Second Thought</h1>
+      <p class="subtitle">State a belief you hold strongly. Receive the strongest case against it.</p>
+    </header>
+
+    <!-- Input View -->
+    <form id="opinion-form">
+      <textarea
+        id="opinion-input"
+        placeholder="e.g., Remote work is strictly better for both employees and companies than working in an office."
+        maxlength="600"
+        required
+      ></textarea>
+      <div id="error-msg" class="error"></div>
+      <div class="actions">
+        <span class="hint">Press Cmd/Ctrl + Enter to submit</span>
+        <button type="submit" id="submit-btn">Challenge This</button>
+      </div>
+    </form>
+
+    <!-- Result View -->
+    <section id="result-section" class="result-box" aria-live="polite">
+      <div id="original-display" class="original-claim"></div>
+      <div id="counter-display" class="counter-card"></div>
+      <button type="button" id="reset-btn" class="secondary">Test Another Belief</button>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('opinion-form');
+    const input = document.getElementById('opinion-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const errorMsg = document.getElementById('error-msg');
+    const resultSection = document.getElementById('result-section');
+    const originalDisplay = document.getElementById('original-display');
+    const counterDisplay = document.getElementById('counter-display');
+    const resetBtn = document.getElementById('reset-btn');
+
+    // Allow Cmd+Enter or Ctrl+Enter to submit
+    input.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const opinion = input.value.trim();
+      if (!opinion) return;
+
+      errorMsg.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Constructing steel man...';
+
+      try {
+        const res = await fetch('/api/counter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ opinion }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Something went wrong.');
+        }
+
+        // Switch from input view to reflection view
+        originalDisplay.textContent = `"${opinion}"`;
+        counterDisplay.textContent = data.counterArgument;
+        form.style.display = 'none';
+        resultSection.classList.add('visible');
+      } catch (err) {
+        errorMsg.textContent = err.message;
+        errorMsg.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Challenge This';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      resultSection.classList.remove('visible');
+      form.style.display = 'block';
+      input.value = '';
+      input.focus();
+    });
+  </script>
+</body>
+</html>
