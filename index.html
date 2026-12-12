@@ -73,6 +73,8 @@
       border-radius: 18px;
       padding: 2rem 2.25rem 2.25rem;
       box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
     }
 
     header {
@@ -96,6 +98,23 @@
       font-weight: 500;
       letter-spacing: 0.01em;
       color: var(--muted);
+    }
+
+    form,
+    .result-box {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 0.5rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .result-box.visible {
+      display: flex;
     }
 
     textarea {
@@ -170,16 +189,6 @@
       border-color: var(--accent);
     }
 
-    .result-box {
-      display: none;
-      margin-top: 0.5rem;
-      animation: fadeIn 0.3s ease;
-    }
-
-    .result-box.visible {
-      display: block;
-    }
-
     .original-claim {
       font-family: var(--font-serif);
       font-size: 0.96rem;
@@ -209,19 +218,23 @@
       display: none;
     }
 
-    /* Compact iPhone / mobile layout so the card opens cleanly near the top without scrolling */
+    /* Full-height balanced iPhone layout */
     @media (max-width: 600px) {
       body {
-        align-items: flex-start;
-        padding-top: max(0.85rem, env(safe-area-inset-top));
-        padding-bottom: max(1rem, env(safe-area-inset-bottom));
-        padding-left: 0.9rem;
-        padding-right: 0.9rem;
+        display: block;
+        min-height: 100dvh;
+        padding:
+          max(0.75rem, env(safe-area-inset-top))
+          max(0.75rem, env(safe-area-inset-right))
+          max(0.85rem, env(safe-area-inset-bottom))
+          max(0.75rem, env(safe-area-inset-left));
       }
 
       main {
-        padding: 1.25rem 1.25rem 1.4rem;
-        border-radius: 16px;
+        min-height: calc(100dvh - max(0.75rem, env(safe-area-inset-top)) - max(0.85rem, env(safe-area-inset-bottom)));
+        justify-content: space-between;
+        padding: 1.25rem 1.15rem 1.35rem;
+        border-radius: 18px;
       }
 
       header {
@@ -229,36 +242,50 @@
       }
 
       .logo-banner {
-        max-width: 270px;
-        max-height: 155px;
+        max-width: 310px;
+        max-height: 175px;
         margin-bottom: 0.55rem;
       }
 
       .subtitle {
-        font-size: 0.95rem;
-      }
-
-      textarea {
-        min-height: 92px;
-        padding: 0.8rem 0.95rem;
         font-size: 1rem;
       }
 
+      form {
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      textarea {
+        flex: 1;
+        min-height: 180px;
+        padding: 0.95rem 1rem;
+        font-size: 1rem;
+        resize: none;
+      }
+
       .actions {
-        margin-top: 0.85rem;
+        margin-top: 0;
       }
 
       button {
         width: 100%;
-        padding: 0.75rem 1.25rem;
-        font-size: 1rem;
+        padding: 0.85rem 1.25rem;
+        font-size: 1.02rem;
+      }
+
+      .result-box.visible {
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 0.25rem;
       }
 
       .counter-card {
-        padding: 1.1rem 1.15rem;
-        font-size: 1.05rem;
-        line-height: 1.62;
-        margin-bottom: 1.1rem;
+        flex: 1;
+        padding: 1.15rem 1.2rem;
+        font-size: 1.08rem;
+        line-height: 1.65;
+        margin-bottom: 0;
       }
     }
 
@@ -295,8 +322,10 @@
 
     <!-- Result View -->
     <section id="result-section" class="result-box" aria-live="polite">
-      <div id="original-display" class="original-claim"></div>
-      <div id="counter-display" class="counter-card"></div>
+      <div>
+        <div id="original-display" class="original-claim"></div>
+        <div id="counter-display" class="counter-card"></div>
+      </div>
       <button type="button" id="reset-btn" class="secondary">Test Another Belief</button>
     </section>
   </main>
@@ -357,7 +386,7 @@
 
     resetBtn.addEventListener('click', () => {
       resultSection.classList.remove('visible');
-      form.style.display = 'block';
+      form.style.display = 'flex';
       input.value = '';
       input.focus();
     });
