@@ -207,7 +207,68 @@
       font-family: var(--font-serif);
       font-size: 1.14rem;
       line-height: 1.7;
-      margin-bottom: 1.4rem;
+      margin-bottom: 1rem;
+      color: var(--text);
+      user-select: text;
+      -webkit-user-select: text;
+      cursor: text;
+    }
+
+    .counter-card::selection,
+    .counter-card *::selection {
+      background: rgba(245, 166, 35, 0.35);
+      color: var(--text);
+    }
+
+    .def-panel {
+      display: none;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 1.25rem;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .def-panel.visible {
+      display: block;
+    }
+
+    .def-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .def-word {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .def-close {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 0.15rem 0.4rem;
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-radius: 6px;
+    }
+
+    .def-close:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .def-text {
+      font-family: var(--font-ui);
+      font-size: 0.92rem;
+      line-height: 1.55;
       color: var(--text);
     }
 
@@ -274,9 +335,15 @@
         font-size: 1.02rem;
       }
 
+      .def-close {
+        width: auto;
+        padding: 0.2rem 0.45rem;
+        font-size: 0.85rem;
+      }
+
       .result-box.visible {
         justify-content: space-between;
-        gap: 1rem;
+        gap: 0.85rem;
         margin-top: 0.25rem;
       }
 
@@ -285,6 +352,10 @@
         padding: 1.15rem 1.2rem;
         font-size: 1.08rem;
         line-height: 1.65;
+        margin-bottom: 0;
+      }
+
+      .def-panel {
         margin-bottom: 0;
       }
     }
@@ -326,6 +397,15 @@
         <div id="original-display" class="original-claim"></div>
         <div id="counter-display" class="counter-card"></div>
       </div>
+
+      <div id="def-panel" class="def-panel" aria-live="polite">
+        <div class="def-header">
+          <span id="def-word" class="def-word"></span>
+          <button type="button" id="def-close" class="def-close" aria-label="Close definition">✕</button>
+        </div>
+        <p id="def-text" class="def-text"></p>
+      </div>
+
       <button type="button" id="reset-btn" class="secondary">Test Another Belief</button>
     </section>
   </main>
@@ -339,6 +419,13 @@
     const originalDisplay = document.getElementById('original-display');
     const counterDisplay = document.getElementById('counter-display');
     const resetBtn = document.getElementById('reset-btn');
+    const defPanel = document.getElementById('def-panel');
+    const defWord = document.getElementById('def-word');
+    const defText = document.getElementById('def-text');
+    const defClose = document.getElementById('def-close');
+
+    let lastLookedUpWord = '';
+    let selectionTimer = null;
 
     // Allow Cmd+Enter or Ctrl+Enter to submit silently
     input.addEventListener('keydown', (e) => {
@@ -354,6 +441,8 @@
       if (!opinion) return;
 
       errorMsg.style.display = 'none';
+      defPanel.classList.remove('visible');
+      lastLookedUpWord = '';
       submitBtn.disabled = true;
       submitBtn.textContent = 'Constructing steel man...';
 
@@ -386,9 +475,70 @@
 
     resetBtn.addEventListener('click', () => {
       resultSection.classList.remove('visible');
+      defPanel.classList.remove('visible');
+      lastLookedUpWord = '';
       form.style.display = 'flex';
       input.value = '';
       input.focus();
+    });
+
+    defClose.addEventListener('click', () => {
+      defPanel.classList.remove('visible');
+      lastLookedUpWord = '';
+    });
+
+    async function handleTextSelection() {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed) return;
+
+      const anchorInside = counterDisplay.contains(sel.anchorNode);
+      const focusInside = counterDisplay.contains(sel.focusNode);
+      if (!anchorInside || !focusInside) return;
+
+      const raw = sel.toString().replace(/^[\s"'“‘(\[—–-]+|[\s"'”’)\]—–.,!?;:]+$/g, '').trim();
+      if (!raw) return;
+
+      const words = raw.split(/\s+/);
+      if (words.length > 4 || raw.length > 80) return;
+
+      const key = raw.toLowerCase();
+      if (key === lastLookedUpWord && defPanel.classList.contains('visible')) return;
+      lastLookedUpWord = key;
+
+      defWord.textContent = raw;
+      defText.textContent = 'Looking up definition...';
+      defPanel.classList.add('visible');
+
+      try {
+        const res = await fetch('/api/define', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            word: raw,
+            context: counterDisplay.textContent,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Could not look up definition.');
+        }
+
+        defWord.textContent = data.word || raw;
+        defText.textContent = data.definition;
+      } catch (err) {
+        defText.textContent = err.message;
+      }
+    }
+
+    counterDisplay.addEventListener('mouseup', () => {
+      clearTimeout(selectionTimer);
+      selectionTimer = setTimeout(handleTextSelection, 60);
+    });
+
+    counterDisplay.addEventListener('touchend', () => {
+      clearTimeout(selectionTimer);
+      selectionTimer = setTimeout(handleTextSelection, 260);
     });
   </script>
 </body>
