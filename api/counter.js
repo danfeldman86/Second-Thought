@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { guard } from '../lib/guard.js';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -15,14 +16,16 @@ Rules:
 `.trim();
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
+  if (!guard(req, res, { name: 'counter', perMinute: 8, perDay: 60 })) return;
 
-  const { opinion } = req.body;
+  const { opinion } = req.body || {};
 
   if (!opinion || typeof opinion !== 'string' || opinion.trim().length < 5) {
     return res.status(400).json({ error: 'Please enter a complete thought or opinion.' });
+  }
+
+  if (opinion.length > 600) {
+    return res.status(400).json({ error: 'Please keep it under 600 characters.' });
   }
 
   try {

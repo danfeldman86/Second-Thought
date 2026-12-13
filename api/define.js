@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { guard } from '../lib/guard.js';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -7,11 +8,9 @@ You are a concise dictionary and context assistant. Given a selected word or sho
 `.trim();
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
+  if (!guard(req, res, { name: 'define', perMinute: 20, perDay: 200 })) return;
 
-  const { word, context } = req.body;
+  const { word, context } = req.body || {};
 
   if (!word || typeof word !== 'string') {
     return res.status(400).json({ error: 'No word selected.' });
