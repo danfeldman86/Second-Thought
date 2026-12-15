@@ -10,9 +10,9 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="On Second Thought" />
-  <meta name="theme-color" content="#0b0e1a" />
+  <meta name="theme-color" content="#12172a" />
 
   <!-- Rounded display & clean editorial fonts matching the logo artwork -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,10 +48,16 @@
       padding: 0;
     }
 
+    html {
+      background-color: var(--surface);
+    }
+
     body {
       font-family: var(--font-ui);
-      background-color: var(--bg);
+      background-color: var(--surface);
       background-image: var(--bg-glow);
+      background-repeat: no-repeat;
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.6;
       display: flex;
@@ -68,11 +74,7 @@
     main {
       width: 100%;
       max-width: 600px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 2rem 2.25rem 2.25rem;
-      box-shadow: var(--shadow);
+      padding: 2rem 1rem 2.25rem;
       display: flex;
       flex-direction: column;
     }
@@ -186,6 +188,7 @@
     }
 
     button.secondary:hover:not(:disabled) {
+      background: var(--surface-elevated);
       border-color: var(--accent);
     }
 
@@ -285,17 +288,16 @@
         display: block;
         min-height: 100dvh;
         padding:
-          max(0.75rem, env(safe-area-inset-top))
-          max(0.75rem, env(safe-area-inset-right))
-          max(0.85rem, env(safe-area-inset-bottom))
-          max(0.75rem, env(safe-area-inset-left));
+          env(safe-area-inset-top)
+          env(safe-area-inset-right)
+          env(safe-area-inset-bottom)
+          env(safe-area-inset-left);
       }
 
       main {
-        min-height: calc(100dvh - max(0.75rem, env(safe-area-inset-top)) - max(0.85rem, env(safe-area-inset-bottom)));
+        min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
         justify-content: space-between;
-        padding: 1.25rem 1.15rem 1.35rem;
-        border-radius: 18px;
+        padding: 1rem 1.15rem 1.25rem;
       }
 
       header {
